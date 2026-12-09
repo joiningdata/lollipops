@@ -7,7 +7,7 @@
 A simple 'lollipop' mutation diagram generator that tries to make things
 simple and easy by automating as much as possible. It uses the
 [UniProt REST API](http://www.uniprot.org/uploadlists/) and
-[InterPro API](https://interpro-documentation.readthedocs.io/en/latest/faq.html#application-programming-interface-api) to automate translation
+[InterPro Matches API](https://www.ebi.ac.uk/interpro/matches/api) to automate translation
 of Gene Symbols and lookup domain/motif features for display. If
 variant changes are provided, it will also annotate them to the diagram
 using the "lollipops" markers that give the tool it's name.
@@ -83,8 +83,8 @@ the area is exponentially proportional to the count indicated. Examples:
 
 ```
   -D pfam                 set the source of protein domains
-                          pfam:     use Pfam domains only
-                          interpro: use representative domains 
+                          pfam:     use all Pfam matches
+                          interpro: use non-redundant domains and repeats
                                     from CDD, NCBIfam, Pfam, PROSITE, and SMART
 ```
 
@@ -104,7 +104,9 @@ As of v0.97, lollipops is now easy to embed in other Go applications. The follow
 package main
 
 import (
+    "encoding/json"
     "os"
+    "strconv"
 
     "github.com/joiningdata/lollipops/data"
     "github.com/joiningdata/lollipops/drawing"
@@ -114,12 +116,23 @@ func main() {
     uniprot_id := "P04637"
     mutations := []string{"R273C", "R175H", "T125@5", "R248Q#7f3333@131"}
 
-    p53_domains, err := data.GetGraphicData(uniprot_id)
+    seq, err := data.GetProtSequence(uniprot_id)
     if err != nil {
         panic(err)
     }
 
-    drawing.DrawSVG(os.Stdout, mutations, p53_domains)
+    matches, err := data.GetInterProMatches(seq.MD5)
+    if err != nil {
+        panic(err)
+    }
+
+    p53 := &data.GraphicResponse{
+        Length:  json.Number(strconv.Itoa(seq.Length)),
+        Regions: data.GetDomains("pfam", matches),
+        Motifs:  data.GetMotifs(matches),
+    }
+
+    drawing.DrawSVG(os.Stdout, mutations, p53)
 }
 
 ```
