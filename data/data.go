@@ -56,50 +56,48 @@ type GraphicResponse struct {
 	Regions  []GraphicFeature `json:"regions"`
 }
 
-type InterProMetaData struct {
-	Accession string `json:"accession"`
-	Name      string `json:"name"`
-	Type      string `json:"type"`
-	Database  string `json:"source_database"`
+// InterProEntry is the InterPro entry a signature is integrated in
+type InterProEntry struct {
+	Accession   string `json:"accession"`
+	Name        string `json:"name"`
+	Description string `json:"description"`
+	Type        string `json:"type"`
 }
 
-type InterProExtraField struct {
-	ShortName string `json:"short_name"`
+// InterProSignature is a predictive model from an InterPro member database
+type InterProSignature struct {
+	Accession   string         `json:"accession"`
+	Name        string         `json:"name"`
+	Description string         `json:"description"`
+	Type        string         `json:"type"`
+	Entry       *InterProEntry `json:"entry"` // nil if not integrated
 }
 
 type InterProFragment struct {
-	Start      json.Number `json:"start"`
-	End        json.Number `json:"end"`
-	SeqFeature string      `json:"seq_feature"`
+	Start int `json:"start"`
+	End   int `json:"end"`
 }
 
 type InterProLocation struct {
-	Fragments      []InterProFragment `json:"fragments"`
-	Representative bool               `json:"representative"`
+	Fragments  []InterProFragment `json:"location-fragments"`
+	SeqFeature string             `json:"sequence-feature"`
 }
 
 type InterProMatch struct {
-	Locations []InterProLocation `json:"entry_protein_locations"`
-}
-
-type InterProEntry struct {
-	Metadata    InterProMetaData   `json:"metadata"`
-	Matches     []InterProMatch    `json:"proteins"`
-	ExtraFields InterProExtraField `json:"extra_fields"`
-}
-
-type InterProEntryResponse struct {
-	Entries []InterProEntry `json:"results"`
-}
-
-type InterProFeature struct {
-	Accession string             `json:"accession"`
-	Database  string             `json:"source_database"`
+	Signature InterProSignature  `json:"signature"`
+	Model     string             `json:"model-ac"`
+	Source    string             `json:"source"`
 	Locations []InterProLocation `json:"locations"`
 }
 
+type InterProMatchesResponse struct {
+	MD5     string          `json:"md5"`
+	Matches []InterProMatch `json:"matches"`
+}
+
 type UniProtSequence struct {
-	Length int `json:"length"`
+	Length int    `json:"length"`
+	MD5    string `json:"md5"`
 }
 
 type UniProtResponse struct {
