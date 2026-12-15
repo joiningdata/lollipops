@@ -104,7 +104,7 @@ func GetProtID(symbol string) (string, error) {
 	return protID, nil
 }
 
-func GetProtLength(accession string) (int, error) {
+func GetProtSequence(accession string) (*UniProtSequence, error) {
 	apiURL := fmt.Sprintf("https://rest.uniprot.org/uniprotkb/%s.json", accession)
 	resp, err := http.Get(apiURL)
 	if err != nil {
@@ -112,25 +112,30 @@ func GetProtLength(accession string) (int, error) {
 			fmt.Fprintf(os.Stderr, "Unable to connect to Uniprot. Check your internet connection or try again later.")
 			os.Exit(1)
 		}
-		return 0, err
+		return nil, err
 	}
 	defer resp.Body.Close()
 	respBytes, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
 	respBytes = uniprotDecompress(respBytes)
 	if resp.StatusCode != 200 {
-		return 0, fmt.Errorf("uniprot error: %s", resp.Status)
+		return nil, fmt.Errorf("uniprot error: %s", resp.Status)
 	}
 
 	data := UniProtResponse{}
 	err = json.Unmarshal(respBytes, &data)
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
 
-	return data.Sequence.Length, nil
+	if data.Sequence.MD5 == "" {
+		// obsolete entries are returned without a sequence
+		return nil, fmt.Errorf("uniprot error: no sequence found for '%s'", accession)
+	}
+
+	return &data.Sequence, nil
 }
 
 func GetProtMapping(dbname, geneid string) (string, error) {

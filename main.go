@@ -202,27 +202,21 @@ Press Enter/Ctrl-C to quit.`)
 
 	var d *data.GraphicResponse = &data.GraphicResponse{}
 
-	length, err := data.GetProtLength(acc)
+	seq, err := data.GetProtSequence(acc)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 
-	d.Length = json.Number(fmt.Sprint(length))
+	d.Length = json.Number(fmt.Sprint(seq.Length))
 
-	regions, err := data.GetProteinMatches(domainsDatabase, acc)
+	matches, err := data.GetInterProMatches(seq.MD5)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	d.Regions = regions
-
-	motifs, err := data.GetSequenceFeatures(acc)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
-	}
-	d.Motifs = motifs
+	d.Regions = data.GetDomains(domainsDatabase, matches)
+	d.Motifs = data.GetMotifs(matches)
 
 	if *output == "" {
 		*output = geneSymbol + ".svg"

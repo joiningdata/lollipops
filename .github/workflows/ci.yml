@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+  #   branches: [master]
+  # pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux x86_64
+            runner: ubuntu-26.04
+          - name: Linux aarch64
+            runner: ubuntu-26.04-arm
+          - name: macOS x86_64
+            runner: macos-26-intel
+          - name: macOS aarch64
+            runner: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+      - run: go vet ./...
+      - run: go build -o lollipops .
+      - name: Run examples
+        run: |
+          ./lollipops TP53 R273C R175H T125 R248Q
+          ./lollipops -legend -labels -o tp53_more.png TP53 R248Q#7f3333@131 R273C R175H T125@5
+          ./lollipops -D interpro -show-motifs -show-disordered -U P00533 L858R
