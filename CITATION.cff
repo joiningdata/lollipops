@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the associated paper below."
+title: "Lollipops"
+authors:
+  - family-names: Jay
+    given-names: Jeremy J.
+  - family-names: Brouwer
+    given-names: Cory R.
+repository-code: "https://github.com/pbnjay/lollipops"
+license: CC-BY-4.0
+preferred-citation:
+  type: article
+  title: "Lollipops in the Clinic: Information Dense Mutation Plots for Precision Medicine"
+  authors:
+    - family-names: Jay
+      given-names: Jeremy J.
+    - family-names: Brouwer
+      given-names: Cory R.
+  journal: "PLoS ONE"
+  volume: 11
+  issue: 8
+  start: e0160519
+  year: 2016
+  month: 8
+  doi: "10.1371/journal.pone.0160519"
+  url: "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0160519"
